@@ -110,7 +110,16 @@ export default function RoleSelectScreen() {
 
       {/* Top Bar */}
       <View style={[styles.topBar, Platform.OS === "ios" && styles.topBarIOS]}>
-        <BrainMascot size={46} variant="floatUp" interactive />
+        <TouchableOpacity
+          activeOpacity={1}
+          delayLongPress={450}
+          onLongPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            router.push("/mascot-studio" as any);
+          }}
+        >
+          <BrainMascot size={46} variant="floatUp" interactive />
+        </TouchableOpacity>
 
         {Platform.OS !== "ios" && (
           <LanguagePill onPress={() => langSheetRef.current?.present()} />

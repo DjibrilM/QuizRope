@@ -51,8 +51,8 @@ const FEATURE_INK = "#1B1528";
 
 const BLINK_EASE_IN = Easing.bezier(0.4, 0, 1, 1);
 const BLINK_EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
-const GAZE_SPRING = { damping: 24, stiffness: 240 } as const;
-const MORPH_SPRING = { damping: 16, stiffness: 210 } as const;
+const GAZE_SPRING = { damping: 26, stiffness: 250 } as const;
+const MORPH_SPRING = { damping: 28, stiffness: 260 } as const;
 
 const SACCADE_TARGETS = [
   { x: -1, y: -0.95 },
@@ -142,7 +142,7 @@ export const ORB_EXPRESSIONS = {
     left: EYE(1.24, 1.12, 4, -2.4, -2.0, -0.4),
     right: EYE(1.24, 1.12, -4, -2.4, -2.0, -0.4),
   },
-  joy: symmetric(0.24, 1.32, 0, 1, -6.0),
+  joy: symmetric(0.26, 1.4, 0, 0.8, -7.2),
   mildSad: {
     left: EYE(0.62, 1.04, 11, 1.8, 1.4, -0.4),
     right: EYE(0.62, 1.04, -11, 1.8, 1.4, -0.4),
@@ -177,6 +177,37 @@ export const ORB_EXPRESSIONS = {
 } satisfies Record<string, Expression>;
 
 export type OrbExpressionName = keyof typeof ORB_EXPRESSIONS;
+
+const EXPRESSION_POSTURE: Partial<
+  Record<
+    OrbExpressionName,
+    { gx: number; gy: number; tiltDeg: number; hopY: number }
+  >
+> = {
+  alert: { gx: 0, gy: -0.22 * GAZE_RANGE, tiltDeg: 0, hopY: -1.6 },
+  content: { gx: 0, gy: -0.14 * GAZE_RANGE, tiltDeg: 2.5, hopY: -1.4 },
+  cozy: { gx: 0.16 * GAZE_RANGE, gy: 0.22 * GAZE_RANGE, tiltDeg: -3.0, hopY: 1.2 },
+  cross: { gx: 0, gy: 0.12 * GAZE_RANGE, tiltDeg: -3.5, hopY: 0.8 },
+  curious: { gx: -0.68 * GAZE_RANGE, gy: -0.44 * GAZE_RANGE, tiltDeg: -6.0, hopY: -1.6 },
+  curiousRight: { gx: 0.68 * GAZE_RANGE, gy: -0.44 * GAZE_RANGE, tiltDeg: 6.0, hopY: -1.6 },
+  deadpan: { gx: 0, gy: 0.08 * GAZE_RANGE, tiltDeg: 0, hopY: 0.6 },
+  doubtful: { gx: 0.5 * GAZE_RANGE, gy: -0.24 * GAZE_RANGE, tiltDeg: 4.5, hopY: -0.6 },
+  eager: { gx: 0, gy: -0.34 * GAZE_RANGE, tiltDeg: 3.0, hopY: -2.2 },
+  focused: { gx: 0, gy: -0.08 * GAZE_RANGE, tiltDeg: 0, hopY: -0.6 },
+  giggle: { gx: 0, gy: -0.22 * GAZE_RANGE, tiltDeg: -4.5, hopY: -3.4 },
+  hopeful: { gx: 0.12 * GAZE_RANGE, gy: -0.36 * GAZE_RANGE, tiltDeg: 3.5, hopY: -2.0 },
+  joy: { gx: 0, gy: -0.28 * GAZE_RANGE, tiltDeg: 3.5, hopY: -3.0 },
+  mildSad: { gx: -0.2 * GAZE_RANGE, gy: 0.48 * GAZE_RANGE, tiltDeg: -3.5, hopY: 2.0 },
+  mischief: { gx: 0.54 * GAZE_RANGE, gy: -0.18 * GAZE_RANGE, tiltDeg: 5.5, hopY: -1.0 },
+  neutral: { gx: 0, gy: 0, tiltDeg: 0, hopY: 0 },
+  sad: { gx: -0.24 * GAZE_RANGE, gy: 0.64 * GAZE_RANGE, tiltDeg: -4.5, hopY: 3.0 },
+  shy: { gx: 0.42 * GAZE_RANGE, gy: 0.36 * GAZE_RANGE, tiltDeg: 5.0, hopY: 1.4 },
+  skeptical: { gx: -0.52 * GAZE_RANGE, gy: -0.2 * GAZE_RANGE, tiltDeg: -4.5, hopY: -0.5 },
+  sleepy: { gx: -0.15 * GAZE_RANGE, gy: 0.34 * GAZE_RANGE, tiltDeg: -3.0, hopY: 1.8 },
+  surprised: { gx: 0, gy: -0.45 * GAZE_RANGE, tiltDeg: 0, hopY: -3.2 },
+  wink: { gx: 0.25 * GAZE_RANGE, gy: -0.12 * GAZE_RANGE, tiltDeg: 5.0, hopY: -1.4 },
+  winkLeft: { gx: -0.25 * GAZE_RANGE, gy: -0.12 * GAZE_RANGE, tiltDeg: -5.0, hopY: -1.4 },
+};
 
 const STATE_EXPRESSION: Record<OrbState, OrbExpressionName> = {
   done: "joy",
@@ -214,12 +245,12 @@ const ERROR_ORB_COLORS: [string, string, string] = [
 const STATE_SHADER: Record<OrbState, StateShaderConfig> = {
   done: {
     colors: DEFAULT_ORB_COLORS,
-    flow: 0.78,
-    rim: 0.56,
-    specular: 0.34,
-    speed: 1.25,
-    turbulence: 0.42,
-    wobble: 0.22,
+    flow: 0.9,
+    rim: 0.66,
+    specular: 0.4,
+    speed: 1.65,
+    turbulence: 0.5,
+    wobble: 0.16,
   },
   error: {
     colors: ERROR_ORB_COLORS,
@@ -228,7 +259,7 @@ const STATE_SHADER: Record<OrbState, StateShaderConfig> = {
     specular: 0.16,
     speed: 0.32,
     turbulence: 0.2,
-    wobble: 0.04,
+    wobble: 0.03,
   },
   idle: {
     colors: DEFAULT_ORB_COLORS,
@@ -246,7 +277,7 @@ const STATE_SHADER: Record<OrbState, StateShaderConfig> = {
     specular: 0.32,
     speed: 1.15,
     turbulence: 0.46,
-    wobble: 0.12,
+    wobble: 0.08,
   },
   streaming: {
     colors: DEFAULT_ORB_COLORS,
@@ -254,8 +285,8 @@ const STATE_SHADER: Record<OrbState, StateShaderConfig> = {
     rim: 0.5,
     specular: 0.3,
     speed: 1.45,
-    turbulence: 0.56,
-    wobble: 0.14,
+    turbulence: 0.52,
+    wobble: 0.09,
   },
   thinking: {
     colors: DEFAULT_ORB_COLORS,
@@ -263,8 +294,8 @@ const STATE_SHADER: Record<OrbState, StateShaderConfig> = {
     rim: 0.48,
     specular: 0.28,
     speed: 2.2,
-    turbulence: 0.78,
-    wobble: 0.08,
+    turbulence: 0.72,
+    wobble: 0.06,
   },
 };
 
@@ -945,47 +976,48 @@ export function BrainMascot({
       const breath =
         Math.sin(t * 1.45 * spd) * 0.65 +
         Math.sin(t * 2.35 * spd + 1.1) * 0.35;
-      ty = followY - breath * 1.6 * pxs + moodHopSV.value * pxs;
-      tsx = 1 + breath * 0.011;
-      tsy = 1 - breath * 0.008;
-      trot = followRot + Math.sin(t * 0.9 * spd) * 1.1 + moodTiltSV.value;
+      ty = followY - breath * 1.3 * pxs + moodHopSV.value * pxs;
+      tsx = 1 + breath * 0.005;
+      tsy = 1 + breath * 0.005;
+      trot = followRot + Math.sin(t * 0.9 * spd) * 0.9 + moodTiltSV.value;
 
       if (sideBounceSV.value === 1) {
-        const sway = Math.sin(t * 2.6 * spd);
-        tx += sway * 4.5 * pxs;
-        ty -= Math.abs(sway) * 1.8 * pxs;
-        trot += sway * 5.5;
+        const sway = Math.sin(t * 2.4 * spd);
+        tx += sway * 3.2 * pxs;
+        ty -= Math.abs(sway) * 1.0 * pxs;
+        trot += sway * 3.8;
       }
     } else if (sc === 1) {
-      const pulse = 0.5 + 0.5 * Math.sin(t * 3.2 * spd);
-      ty = followY - pulse * 2.2 * pxs;
-      tsx = 1 + pulse * 0.022;
-      tsy = 1 + pulse * 0.028;
+      const pulse = 0.5 + 0.5 * Math.sin(t * 3.0 * spd);
+      ty = followY - pulse * 1.6 * pxs;
+      tsx = 1 + pulse * 0.012;
+      tsy = 1 + pulse * 0.012;
     } else if (sc === 2) {
       const sway = Math.sin(t * 1.6 * spd);
-      tx = followX + sway * 1.1 * pxs;
-      ty = followY - Math.abs(Math.cos(t * 1.2 * spd)) * 1.2 * pxs;
-      tsx = 1.012;
-      tsy = 0.99;
-      trot = followRot - 3.5 + sway * 2.2;
+      tx = followX + sway * 1.0 * pxs;
+      ty = followY - Math.abs(Math.cos(t * 1.2 * spd)) * 0.9 * pxs;
+      tsx = 1.005;
+      tsy = 0.997;
+      trot = followRot - 3.0 + sway * 1.8;
     } else if (sc === 3) {
-      const nod = Math.sin(t * 4.2 * spd) * 0.5 + 0.5;
-      ty = followY - nod * 2.2 * pxs;
-      tsx = 1 + nod * 0.025;
-      tsy = 1 + nod * 0.032;
-      trot = followRot + Math.sin(t * 2.6 * spd) * 1.8;
+      const nod = Math.sin(t * 3.8 * spd) * 0.5 + 0.5;
+      ty = followY - nod * 1.5 * pxs;
+      tsx = 1 + nod * 0.012;
+      tsy = 1 + nod * 0.014;
+      trot = followRot + Math.sin(t * 2.4 * spd) * 1.3;
     } else if (sc === 4) {
-      const happyBob = Math.sin(t * 4.8) * 1.1;
+      const happyBob = Math.sin(t * 5.0 * spd) * 1.3;
       ty = followY - happyBob * pxs;
-      tsx = 1.02;
-      tsy = 1.02;
+      tsx = 1.01;
+      tsy = 1.01;
+      trot = followRot + Math.sin(t * 3.6 * spd) * 2.8;
     } else if (sc === 5) {
-      const sigh = 0.5 - 0.5 * Math.cos(t * 2.1);
+      const sigh = 0.5 - 0.5 * Math.cos(t * 2.0);
       tx = 0;
-      ty = sigh * 1.8 * pxs;
-      tsx = 1 + sigh * 0.025;
-      tsy = 1 - sigh * 0.025;
-      trot = Math.sin(t * 1.1) * 1.2;
+      ty = sigh * 1.3 * pxs;
+      tsx = 1 + sigh * 0.01;
+      tsy = 1 - sigh * 0.01;
+      trot = Math.sin(t * 1.0) * 0.9;
     }
 
     liveX.value += (tx - liveX.value) * alpha;
@@ -1007,97 +1039,109 @@ export function BrainMascot({
 
     if (isError) {
       gestureX.value = withSequence(
-        withTiming(-3.5 * pxScale, { duration: 100 }),
-        withTiming(3.5 * pxScale, { duration: 110 }),
-        withTiming(-2 * pxScale, { duration: 140 }),
+        withTiming(-2.8 * pxScale, { duration: 110 }),
+        withTiming(2.8 * pxScale, { duration: 120 }),
+        withTiming(-1.4 * pxScale, { duration: 140 }),
         withTiming(0, { duration: 220 }),
       );
       gestureY.value = withSequence(
-        withTiming(-1 * pxScale, { duration: 100 }),
-        withTiming(4 * pxScale, { duration: 240 }),
-        withSpring(6.5 * pxScale, { damping: 20, stiffness: 110 }),
+        withTiming(-0.8 * pxScale, { duration: 100 }),
+        withTiming(3.2 * pxScale, { duration: 240 }),
+        withSpring(5 * pxScale, { damping: 24, stiffness: 120 }),
       );
-      gestureScaleX.value = withSpring(1.04, { damping: 20, stiffness: 110 });
-      gestureScaleY.value = withSpring(0.94, { damping: 20, stiffness: 110 });
-      gestureRotate.value = withSpring(-4.5, { damping: 20, stiffness: 110 });
-      shadowScale.value = 0.94;
-      shadowOpacity.value = 0.92;
+      gestureScaleX.value = withSpring(1.015, { damping: 24, stiffness: 120 });
+      gestureScaleY.value = withSpring(0.985, { damping: 24, stiffness: 120 });
+      gestureRotate.value = withSpring(-4, { damping: 24, stiffness: 120 });
+      shadowScale.value = 0.96;
+      shadowOpacity.value = 0.9;
       return;
     }
 
     if (isDone) {
-      const jumpPeak = -16 * pxScale;
-      const hopPeak = -8 * pxScale;
-      const crouchY = 2.5 * pxScale;
-      gestureX.value = withTiming(0, { duration: 150 });
+      const jumpPeak = -24 * pxScale;
+      const hopPeak = -13 * pxScale;
+      const crouchY = 3.5 * pxScale;
+      const pauseMs = 780;
+      gestureX.value = withRepeat(
+        withSequence(
+          withTiming(0, { duration: 110 }),
+          withTiming(-4.5 * pxScale, { duration: 250, easing: Easing.out(Easing.cubic) }),
+          withTiming(0, { duration: 200, easing: Easing.inOut(Easing.quad) }),
+          withTiming(4.5 * pxScale, { duration: 200, easing: Easing.out(Easing.cubic) }),
+          withTiming(0, { duration: 210, easing: Easing.inOut(Easing.ease) }),
+          withDelay(pauseMs, withTiming(0, { duration: 0 })),
+        ),
+        -1,
+        false,
+      );
       gestureY.value = withRepeat(
         withSequence(
-          withTiming(crouchY, { duration: 115, easing: Easing.out(Easing.quad) }),
-          withTiming(jumpPeak, { duration: 260, easing: BLINK_EASE_OUT }),
-          withTiming(crouchY * 0.7, { duration: 210, easing: Easing.in(Easing.quad) }),
+          withTiming(crouchY, { duration: 110, easing: Easing.out(Easing.quad) }),
+          withTiming(jumpPeak, { duration: 250, easing: BLINK_EASE_OUT }),
+          withTiming(crouchY * 0.65, { duration: 200, easing: Easing.in(Easing.quad) }),
           withTiming(hopPeak, { duration: 200, easing: BLINK_EASE_OUT }),
-          withTiming(0, { duration: 220, easing: Easing.inOut(Easing.ease) }),
-          withDelay(1200, withTiming(0, { duration: 0 })),
+          withTiming(0, { duration: 210, easing: Easing.inOut(Easing.ease) }),
+          withDelay(pauseMs, withTiming(0, { duration: 0 })),
         ),
         -1,
         false,
       );
       gestureScaleX.value = withRepeat(
         withSequence(
-          withTiming(1.12, { duration: 115 }),
-          withTiming(0.89, { duration: 260 }),
-          withTiming(1.11, { duration: 210 }),
-          withTiming(0.93, { duration: 200 }),
-          withTiming(1, { duration: 220 }),
-          withDelay(1200, withTiming(1, { duration: 0 })),
+          withTiming(1.11, { duration: 110 }),
+          withTiming(0.91, { duration: 250 }),
+          withTiming(1.08, { duration: 200 }),
+          withTiming(0.94, { duration: 200 }),
+          withTiming(1, { duration: 210 }),
+          withDelay(pauseMs, withTiming(1, { duration: 0 })),
         ),
         -1,
         false,
       );
       gestureScaleY.value = withRepeat(
         withSequence(
-          withTiming(0.86, { duration: 115 }),
-          withTiming(1.14, { duration: 260 }),
-          withTiming(0.88, { duration: 210 }),
-          withTiming(1.08, { duration: 200 }),
-          withTiming(1, { duration: 220 }),
-          withDelay(1200, withTiming(1, { duration: 0 })),
+          withTiming(0.89, { duration: 110 }),
+          withTiming(1.1, { duration: 250 }),
+          withTiming(0.92, { duration: 200 }),
+          withTiming(1.07, { duration: 200 }),
+          withTiming(1, { duration: 210 }),
+          withDelay(pauseMs, withTiming(1, { duration: 0 })),
         ),
         -1,
         false,
       );
       gestureRotate.value = withRepeat(
         withSequence(
-          withTiming(-2, { duration: 115 }),
-          withTiming(-6, { duration: 260 }),
-          withTiming(5, { duration: 210 }),
-          withTiming(-2, { duration: 200 }),
-          withTiming(0, { duration: 220 }),
-          withDelay(1200, withTiming(0, { duration: 0 })),
+          withTiming(-2.5, { duration: 110 }),
+          withTiming(-8.5, { duration: 250 }),
+          withTiming(7.5, { duration: 200 }),
+          withTiming(-3.5, { duration: 200 }),
+          withTiming(0, { duration: 210 }),
+          withDelay(pauseMs, withTiming(0, { duration: 0 })),
         ),
         -1,
         false,
       );
       shadowScale.value = withRepeat(
         withSequence(
-          withTiming(1.12, { duration: 115 }),
-          withTiming(0.62, { duration: 260 }),
-          withTiming(1.06, { duration: 210 }),
+          withTiming(1.08, { duration: 110 }),
+          withTiming(0.62, { duration: 250 }),
+          withTiming(1.05, { duration: 200 }),
           withTiming(0.76, { duration: 200 }),
-          withTiming(1, { duration: 220 }),
-          withDelay(1200, withTiming(1, { duration: 0 })),
+          withTiming(1, { duration: 210 }),
+          withDelay(pauseMs, withTiming(1, { duration: 0 })),
         ),
         -1,
         false,
       );
       shadowOpacity.value = withRepeat(
         withSequence(
-          withTiming(0.95, { duration: 115 }),
-          withTiming(0.38, { duration: 260 }),
-          withTiming(0.9, { duration: 210 }),
-          withTiming(0.55, { duration: 200 }),
-          withTiming(0.85, { duration: 220 }),
-          withDelay(1200, withTiming(0.85, { duration: 0 })),
+          withTiming(0.92, { duration: 110 }),
+          withTiming(0.4, { duration: 250 }),
+          withTiming(0.88, { duration: 200 }),
+          withTiming(0.58, { duration: 200 }),
+          withTiming(0.85, { duration: 210 }),
+          withDelay(pauseMs, withTiming(0.85, { duration: 0 })),
         ),
         -1,
         false,
@@ -1106,66 +1150,66 @@ export function BrainMascot({
     }
 
     if (variant === "welcome") {
-      // Gentle rise into frame, squash settle, joyful left-right greeting sway/wave, and polite nod
+      // Smooth rise into frame, soft body bounce, greeting sway, and polite nod
       gestureX.value = withSequence(
-        withTiming(0, { duration: 640 }),
-        withTiming(-8 * pxScale, {
+        withTiming(0, { duration: 600 }),
+        withTiming(-6 * pxScale, {
           duration: 320,
           easing: Easing.inOut(Easing.ease),
         }),
-        withTiming(8 * pxScale, {
+        withTiming(6 * pxScale, {
           duration: 380,
           easing: Easing.inOut(Easing.ease),
         }),
-        withSpring(0, { damping: 14, stiffness: 130 }),
+        withSpring(0, { damping: 18, stiffness: 140 }),
       );
       gestureY.value = withSequence(
-        withTiming(18 * pxScale, { duration: 40 }),
-        withTiming(-8 * pxScale, {
+        withTiming(14 * pxScale, { duration: 40 }),
+        withTiming(-6 * pxScale, {
           duration: 380,
           easing: Easing.out(Easing.cubic),
         }),
-        withTiming(4 * pxScale, {
+        withTiming(2.5 * pxScale, {
           duration: 220,
           easing: Easing.inOut(Easing.quad),
         }),
-        withTiming(-11 * pxScale, {
+        withTiming(-8 * pxScale, {
           duration: 280,
           easing: Easing.out(Easing.cubic),
         }),
-        withTiming(-9 * pxScale, {
+        withTiming(-6 * pxScale, {
           duration: 360,
           easing: Easing.inOut(Easing.ease),
         }),
-        withSpring(0, { damping: 14, stiffness: 140 }),
+        withSpring(0, { damping: 18, stiffness: 145 }),
         withDelay(
           160,
           withSequence(
-            withTiming(4 * pxScale, {
+            withTiming(3 * pxScale, {
               duration: 160,
               easing: Easing.inOut(Easing.quad),
             }),
-            withSpring(0, { damping: 15, stiffness: 160 }),
+            withSpring(0, { damping: 18, stiffness: 160 }),
           ),
         ),
       );
       gestureScaleX.value = withSequence(
-        withTiming(0.84, { duration: 220, easing: Easing.out(Easing.quad) }),
-        withTiming(1.08, { duration: 200, easing: Easing.inOut(Easing.quad) }),
-        withTiming(0.95, { duration: 220, easing: Easing.inOut(Easing.quad) }),
-        withSpring(1, { damping: 15, stiffness: 150 }),
+        withTiming(0.91, { duration: 220, easing: Easing.out(Easing.quad) }),
+        withTiming(1.06, { duration: 200, easing: Easing.inOut(Easing.quad) }),
+        withTiming(0.97, { duration: 220, easing: Easing.inOut(Easing.quad) }),
+        withSpring(1, { damping: 18, stiffness: 155 }),
       );
       gestureScaleY.value = withSequence(
-        withTiming(1.14, { duration: 220, easing: Easing.out(Easing.quad) }),
-        withTiming(0.92, { duration: 200, easing: Easing.inOut(Easing.quad) }),
-        withTiming(1.05, { duration: 220, easing: Easing.inOut(Easing.quad) }),
-        withSpring(1, { damping: 15, stiffness: 150 }),
+        withTiming(1.09, { duration: 220, easing: Easing.out(Easing.quad) }),
+        withTiming(0.94, { duration: 200, easing: Easing.inOut(Easing.quad) }),
+        withTiming(1.03, { duration: 220, easing: Easing.inOut(Easing.quad) }),
+        withSpring(1, { damping: 18, stiffness: 155 }),
       );
       gestureRotate.value = withSequence(
-        withTiming(-6, { duration: 420, easing: Easing.out(Easing.ease) }),
-        withTiming(-11, { duration: 300, easing: Easing.inOut(Easing.ease) }),
-        withTiming(11, { duration: 380, easing: Easing.inOut(Easing.ease) }),
-        withSpring(0, { damping: 14, stiffness: 140 }),
+        withTiming(-4.5, { duration: 420, easing: Easing.out(Easing.ease) }),
+        withTiming(-8, { duration: 300, easing: Easing.inOut(Easing.ease) }),
+        withTiming(8, { duration: 380, easing: Easing.inOut(Easing.ease) }),
+        withSpring(0, { damping: 18, stiffness: 145 }),
       );
       shadowScale.value = 1;
       shadowOpacity.value = 0.85;
@@ -1175,44 +1219,44 @@ export function BrainMascot({
     if (variant === "splashPop") {
       gestureX.value = 0;
       gestureY.value = withSequence(
-        withTiming(-20 * pxScale, { duration: 40 }),
-        withTiming(5 * pxScale, {
-          duration: 380,
+        withTiming(-15 * pxScale, { duration: 40 }),
+        withTiming(3.5 * pxScale, {
+          duration: 360,
           easing: Easing.out(Easing.cubic),
         }),
-        withTiming(-5 * pxScale, {
-          duration: 280,
+        withTiming(-3.5 * pxScale, {
+          duration: 260,
           easing: Easing.inOut(Easing.ease),
         }),
-        withSpring(0, { damping: 16, stiffness: 130 }),
+        withSpring(0, { damping: 18, stiffness: 145 }),
       );
       gestureScaleX.value = withSequence(
-        withTiming(0.86, { duration: 160, easing: Easing.out(Easing.quad) }),
-        withTiming(1.11, { duration: 240, easing: Easing.inOut(Easing.quad) }),
-        withTiming(0.96, { duration: 260, easing: Easing.inOut(Easing.quad) }),
-        withSpring(1, { damping: 16, stiffness: 140 }),
+        withTiming(0.91, { duration: 160, easing: Easing.out(Easing.quad) }),
+        withTiming(1.08, { duration: 240, easing: Easing.inOut(Easing.quad) }),
+        withTiming(0.97, { duration: 240, easing: Easing.inOut(Easing.quad) }),
+        withSpring(1, { damping: 18, stiffness: 155 }),
       );
       gestureScaleY.value = withSequence(
-        withTiming(1.14, { duration: 160, easing: Easing.out(Easing.quad) }),
-        withTiming(0.89, { duration: 240, easing: Easing.inOut(Easing.quad) }),
-        withTiming(1.04, { duration: 260, easing: Easing.inOut(Easing.quad) }),
-        withSpring(1, { damping: 16, stiffness: 140 }),
+        withTiming(1.09, { duration: 160, easing: Easing.out(Easing.quad) }),
+        withTiming(0.92, { duration: 240, easing: Easing.inOut(Easing.quad) }),
+        withTiming(1.03, { duration: 240, easing: Easing.inOut(Easing.quad) }),
+        withSpring(1, { damping: 18, stiffness: 155 }),
       );
       gestureRotate.value = withSequence(
-        withTiming(-6, { duration: 240, easing: Easing.out(Easing.ease) }),
-        withTiming(4, { duration: 300, easing: Easing.inOut(Easing.ease) }),
-        withSpring(0, { damping: 16, stiffness: 140 }),
+        withTiming(-5, { duration: 240, easing: Easing.out(Easing.ease) }),
+        withTiming(3, { duration: 280, easing: Easing.inOut(Easing.ease) }),
+        withSpring(0, { damping: 18, stiffness: 145 }),
       );
       shadowScale.value = 1;
       shadowOpacity.value = 0.85;
       return;
     }
 
-    gestureX.value = withSpring(0, { damping: 18, stiffness: 180 });
-    gestureY.value = withSpring(0, { damping: 18, stiffness: 180 });
-    gestureScaleX.value = withSpring(1, { damping: 18, stiffness: 180 });
-    gestureScaleY.value = withSpring(1, { damping: 18, stiffness: 180 });
-    gestureRotate.value = withSpring(0, { damping: 18, stiffness: 180 });
+    gestureX.value = withSpring(0, { damping: 22, stiffness: 180 });
+    gestureY.value = withSpring(0, { damping: 22, stiffness: 180 });
+    gestureScaleX.value = withSpring(1, { damping: 22, stiffness: 180 });
+    gestureScaleY.value = withSpring(1, { damping: 22, stiffness: 180 });
+    gestureRotate.value = withSpring(0, { damping: 22, stiffness: 180 });
     shadowScale.value = 1;
     shadowOpacity.value = 0.85;
   }, [
@@ -1311,6 +1355,8 @@ export function BrainMascot({
     if (isIdleAuto) return;
 
     if (variant === "welcome") {
+      moodTiltSV.value = withSpring(0, GAZE_SPRING);
+      moodHopSV.value = withSpring(0, GAZE_SPRING);
       // Glance playfully at the wordmark below, then greet the user warmly
       gazeX.value = withSequence(
         withTiming(-0.4 * GAZE_RANGE, { duration: 280 }),
@@ -1334,6 +1380,8 @@ export function BrainMascot({
     }
 
     if (variant === "splashPop") {
+      moodTiltSV.value = withSpring(0, GAZE_SPRING);
+      moodHopSV.value = withSpring(0, GAZE_SPRING);
       // Glance gently down toward the QUIZROPE wordmark, then settle looking forward
       gazeX.value = withSequence(
         withTiming(0.22 * GAZE_RANGE, { duration: 280 }),
@@ -1347,19 +1395,35 @@ export function BrainMascot({
     }
 
     if (isError) {
+      moodTiltSV.value = withSpring(0, GAZE_SPRING);
+      moodHopSV.value = withSpring(0, GAZE_SPRING);
       gazeX.value = withSpring(-0.24 * GAZE_RANGE, GAZE_SPRING);
       gazeY.value = withSpring(0.68 * GAZE_RANGE, GAZE_SPRING);
       return;
     }
     if (isDone) {
+      moodTiltSV.value = withSpring(0, GAZE_SPRING);
+      moodHopSV.value = withSpring(0, GAZE_SPRING);
       gazeX.value = withSpring(0, GAZE_SPRING);
       gazeY.value = withSpring(-0.22 * GAZE_RANGE, GAZE_SPRING);
       return;
     }
 
     if (!isThinking) {
-      gazeX.value = withSpring(0, GAZE_SPRING);
-      gazeY.value = withSpring(0, GAZE_SPRING);
+      const posture =
+        typeof expression === "string"
+          ? EXPRESSION_POSTURE[expression]
+          : undefined;
+      gazeX.value = withSpring(posture?.gx ?? 0, GAZE_SPRING);
+      gazeY.value = withSpring(posture?.gy ?? 0, GAZE_SPRING);
+      moodTiltSV.value = withSpring(posture?.tiltDeg ?? 0, {
+        damping: 22,
+        stiffness: 180,
+      });
+      moodHopSV.value = withSpring(posture?.hopY ?? 0, {
+        damping: 22,
+        stiffness: 190,
+      });
       return;
     }
 
@@ -1387,7 +1451,18 @@ export function BrainMascot({
       mounted = false;
       clearTimeout(glanceTimer);
     };
-  }, [gazeX, gazeY, isDone, isError, isIdleAuto, isThinking, variant]);
+  }, [
+    expression,
+    gazeX,
+    gazeY,
+    isDone,
+    isError,
+    isIdleAuto,
+    isThinking,
+    moodHopSV,
+    moodTiltSV,
+    variant,
+  ]);
 
   // Asymmetric elastic, volume-preserving blink with micro-overshoot & double-blink
   useEffect(() => {
@@ -1439,13 +1514,13 @@ export function BrainMascot({
 
     const triggerBlink = (double = false) => {
       if (!mounted) return;
-      leftLidScaleY.value = blinkCurve(0.08, 0.88, 1.05, 1, double, 0);
-      leftLidScaleX.value = blinkCurve(1.14, 1.0, 0.97, 1, double, 0);
-      leftLidOffsetY.value = blinkCurve(1.1, 0, -0.35, 0, double, 0);
+      leftLidScaleY.value = blinkCurve(0.08, 0.9, 1, 1, double, 0);
+      leftLidScaleX.value = 1;
+      leftLidOffsetY.value = blinkCurve(0.45, 0, 0, 0, double, 0);
 
-      rightLidScaleY.value = blinkCurve(0.08, 0.88, 1.05, 1, double, 14);
-      rightLidScaleX.value = blinkCurve(1.14, 1.0, 0.97, 1, double, 14);
-      rightLidOffsetY.value = blinkCurve(1.1, 0, -0.35, 0, double, 14);
+      rightLidScaleY.value = blinkCurve(0.08, 0.9, 1, 1, double, 14);
+      rightLidScaleX.value = 1;
+      rightLidOffsetY.value = blinkCurve(0.45, 0, 0, 0, double, 14);
     };
 
     if (prev !== state && (state === "listening" || state === "streaming")) {
@@ -1486,12 +1561,12 @@ export function BrainMascot({
     const next = tapMoods[Math.floor(Math.random() * tapMoods.length)];
     setAmbientMood(next);
     moodHopSV.value = withSequence(
-      withTiming(-3.5, { duration: 110, easing: BLINK_EASE_OUT }),
-      withSpring(0, { damping: 14, stiffness: 220 }),
+      withTiming(-2.6, { duration: 110, easing: BLINK_EASE_OUT }),
+      withSpring(0, { damping: 22, stiffness: 200 }),
     );
     moodTiltSV.value = withSequence(
-      withTiming((Math.random() < 0.5 ? -1 : 1) * 7, { duration: 140 }),
-      withSpring(0, { damping: 14, stiffness: 180 }),
+      withTiming((Math.random() < 0.5 ? -1 : 1) * 5, { duration: 140 }),
+      withSpring(0, { damping: 22, stiffness: 180 }),
     );
     if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
     tapTimerRef.current = setTimeout(() => {
@@ -1626,13 +1701,21 @@ export function BrainMascot({
     return clamp((openness - 0.42) / 0.22, 0, 1);
   });
 
+  // Counter-scale the eye layer so body squash-and-stretch never squishes the eyes
+  const eyeCounterScaleTransform = useDerivedValue(() => {
+    "worklet";
+    const sx = Math.max(0.5, gestureScaleX.value * liveScaleX.value);
+    const sy = Math.max(0.5, gestureScaleY.value * liveScaleY.value);
+    return [{ scaleX: 1 / sx }, { scaleY: 1 / sy }];
+  });
+
   const gestureAnimatedStyle = useAnimatedStyle(() => ({
     transform: [
       { translateX: gestureX.value },
       { translateY: gestureY.value },
+      { rotate: `${gestureRotate.value}deg` },
       { scaleX: gestureScaleX.value },
       { scaleY: gestureScaleY.value },
-      { rotate: `${gestureRotate.value}deg` },
     ],
   }));
 
@@ -1640,9 +1723,9 @@ export function BrainMascot({
     transform: [
       { translateX: liveX.value },
       { translateY: liveY.value },
+      { rotate: `${liveRotate.value}deg` },
       { scaleX: liveScaleX.value },
       { scaleY: liveScaleY.value },
-      { rotate: `${liveRotate.value}deg` },
     ],
   }));
 
@@ -1666,20 +1749,25 @@ export function BrainMascot({
             </Fill>
 
             <Group transform={[{ scale: size / VIEWBOX }]}>
-              <OrbEyeLayer
-                projTransform={leftEyeProjTransform}
-                lidTransform={leftEyeLidTransform}
-                poseTransform={leftEyePoseTransform}
-                path={morphedLeftPath}
-                catchlightOpacity={leftCatchlightOpacity}
-              />
-              <OrbEyeLayer
-                projTransform={rightEyeProjTransform}
-                lidTransform={rightEyeLidTransform}
-                poseTransform={rightEyePoseTransform}
-                path={morphedRightPath}
-                catchlightOpacity={rightCatchlightOpacity}
-              />
+              <Group
+                origin={{ x: CENTER, y: EYE_CENTER_Y }}
+                transform={eyeCounterScaleTransform}
+              >
+                <OrbEyeLayer
+                  projTransform={leftEyeProjTransform}
+                  lidTransform={leftEyeLidTransform}
+                  poseTransform={leftEyePoseTransform}
+                  path={morphedLeftPath}
+                  catchlightOpacity={leftCatchlightOpacity}
+                />
+                <OrbEyeLayer
+                  projTransform={rightEyeProjTransform}
+                  lidTransform={rightEyeLidTransform}
+                  poseTransform={rightEyePoseTransform}
+                  path={morphedRightPath}
+                  catchlightOpacity={rightCatchlightOpacity}
+                />
+              </Group>
 
               {/* Soft overhead softbox glass glaze */}
               <SkiaCircle cx={CENTER} cy={CENTER} r={ORB_RADIUS}>
@@ -1763,5 +1851,5 @@ export function BrainMascot({
 }
 
 export function SadBrainMascot({ size = 150 }: { size?: number }) {
-  return <BrainMascot size={size} state="error" showFloorShadow />;
+  return <BrainMascot size={size} state="error" showFloorShadow={false} />;
 }

@@ -308,7 +308,16 @@ export default function HomeScreen() {
 
       {/* Top Bar matching RoleSelectScreen */}
       <View style={[styles.topBar, Platform.OS === "ios" && styles.topBarIOS]}>
-        <BrainMascot size={46} variant="floatUp" interactive />
+        <TouchableOpacity
+          activeOpacity={1}
+          delayLongPress={450}
+          onLongPress={() => {
+            hapticsService.medium();
+            router.push("/mascot-studio" as any);
+          }}
+        >
+          <BrainMascot size={46} variant="floatUp" interactive />
+        </TouchableOpacity>
 
         {Platform.OS !== "ios" && (
           <View style={styles.androidTopRight}>
@@ -412,6 +421,22 @@ export default function HomeScreen() {
                 title={t("home:menu.leaderboard")}
                 subtitle={t("home:menu.leaderboardDesc")}
                 onPress={() => router.push("/leaderboard" as any)}
+              />
+            )}
+
+            {__DEV__ && (
+              <HomeActionPill
+                icon={
+                  <Ionicons
+                    name="videocam-outline"
+                    size={22}
+                    color="#A78BFA"
+                  />
+                }
+                iconBg="rgba(167, 139, 250, 0.16)"
+                title="Mascot Studio"
+                subtitle="Play & record all mascot animations"
+                onPress={() => router.push("/mascot-studio" as any)}
               />
             )}
 

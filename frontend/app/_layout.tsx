@@ -304,6 +304,7 @@ function useProtectedRoute(isLayoutReady: boolean, isVerified: boolean) {
     }
 
     const currentRoute = segments[0] || "index";
+    if ((currentRoute as string) === "mascot-studio") return;
     const isPublicRoute = PUBLIC_ROUTES.includes(currentRoute);
 
     // Debounce to avoid double navigation

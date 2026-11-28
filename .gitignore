@@ -36,4 +36,6 @@ Thumbs.db
 
 # Build
 build/
+.next/
+.yarn/install-state.gz
 *.tsbuildinfo
