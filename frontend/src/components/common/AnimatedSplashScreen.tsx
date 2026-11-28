@@ -1,17 +1,16 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Animated, {
   Easing,
   cancelAnimation,
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
-  withDelay,
   withSpring,
   withTiming,
 } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
-import { FONTS, UI_COLORS } from "../../constants/theme";
+import { UI_COLORS } from "../../constants/theme";
 import { AnimatedLoader } from "./AnimatedLoader";
 import { BrainMascot, type OrbExpressionName } from "./Mascots";
 
@@ -27,8 +26,7 @@ interface AnimatedSplashScreenProps {
 }
 
 const MIN_SPLASH_MS = 4400;
-const MASCOT_SIZE = 92;
-const LOCKUP_GAP = 20;
+const MASCOT_SIZE = 128;
 
 export function AnimatedSplashScreen({
   active = true,
@@ -51,12 +49,6 @@ export function AnimatedSplashScreen({
 
   const overlayOpacity = useSharedValue(1);
   const heroScale = useSharedValue(1);
-
-  // Entrance animations for unified Mascot + two-color QUIZROPE lockup
-  const titleOpacity = useSharedValue(0);
-  const titleScale = useSharedValue(0.92);
-  const titleTranslateY = useSharedValue(10);
-
   const mascotOpacity = useSharedValue(0);
   const mascotScale = useSharedValue(0.5);
 
@@ -68,28 +60,6 @@ export function AnimatedSplashScreen({
       easing: Easing.out(Easing.cubic),
     });
     mascotScale.value = withSpring(1, { damping: 14, stiffness: 130 });
-
-    titleOpacity.value = withDelay(
-      60,
-      withTiming(1, {
-        duration: 460,
-        easing: Easing.out(Easing.cubic),
-      }),
-    );
-    titleScale.value = withDelay(
-      60,
-      withTiming(1, {
-        duration: 480,
-        easing: Easing.out(Easing.cubic),
-      }),
-    );
-    titleTranslateY.value = withDelay(
-      60,
-      withTiming(0, {
-        duration: 460,
-        easing: Easing.out(Easing.cubic),
-      }),
-    );
 
     // Expressive greeting sequence synchronized with `variant="welcome"`:
     // curious glance -> celebratory joy smile during sway -> friendly wink nod
@@ -111,28 +81,16 @@ export function AnimatedSplashScreen({
 
       cancelAnimation(overlayOpacity);
       cancelAnimation(heroScale);
-      cancelAnimation(titleOpacity);
-      cancelAnimation(titleScale);
-      cancelAnimation(titleTranslateY);
       cancelAnimation(mascotOpacity);
       cancelAnimation(mascotScale);
     };
-  }, [
-    active,
-    heroScale,
-    mascotOpacity,
-    mascotScale,
-    overlayOpacity,
-    titleOpacity,
-    titleScale,
-    titleTranslateY,
-  ]);
+  }, [active, heroScale, mascotOpacity, mascotScale, overlayOpacity]);
 
   useEffect(() => {
     if (!active || !ready || !minBeatDone || hasExitedRef.current) return;
     hasExitedRef.current = true;
 
-    heroScale.value = withTiming(1.03, {
+    heroScale.value = withTiming(1.04, {
       duration: 400,
       easing: Easing.out(Easing.cubic),
     });
@@ -160,14 +118,6 @@ export function AnimatedSplashScreen({
     transform: [{ scale: mascotScale.value }],
   }));
 
-  const titleStyle = useAnimatedStyle(() => ({
-    opacity: titleOpacity.value,
-    transform: [
-      { translateY: titleTranslateY.value },
-      { scale: titleScale.value },
-    ],
-  }));
-
   return (
     <Animated.View
       style={[styles.overlay, overlayStyle]}
@@ -186,11 +136,6 @@ export function AnimatedSplashScreen({
             />
           ) : null}
         </Animated.View>
-
-        <Animated.Text style={[styles.wordmark, titleStyle]}>
-          <Text style={styles.wordmarkQuiz}>QUIZ</Text>
-          <Text style={styles.wordmarkRope}>ROPE</Text>
-        </Animated.Text>
       </Animated.View>
 
       <View style={styles.footerSlot} pointerEvents="none">
@@ -218,25 +163,12 @@ const styles = StyleSheet.create({
   centerStage: {
     alignItems: "center",
     justifyContent: "center",
-    gap: LOCKUP_GAP,
   },
   mascotWrap: {
     width: MASCOT_SIZE,
     height: MASCOT_SIZE,
     alignItems: "center",
     justifyContent: "center",
-  },
-  wordmark: {
-    fontFamily: FONTS.heading,
-    fontSize: 42,
-    lineHeight: 50,
-    letterSpacing: 2.2,
-  },
-  wordmarkQuiz: {
-    color: "#FFFFFF",
-  },
-  wordmarkRope: {
-    color: "#42FAFE",
   },
   footerSlot: {
     position: "absolute",
