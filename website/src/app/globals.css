@@ -1,0 +1,466 @@
+@import "tailwindcss";
+@source "../../node_modules/streamdown/dist/*.js";
+@source "../../node_modules/@streamdown/math/dist/*.js";
+
+:root {
+  --bg: #ffffff;
+  --surface: #fafafa;
+  --border: #eaecef;
+  --border-soft: rgba(15, 15, 22, 0.06);
+  --ink: #0b0b0f;
+  --ink-secondary: #686b78;
+  --ink-muted: #9a9da9;
+  --obsidian: #0d0b14;
+  --obsidian-card: #161221;
+  --obsidian-elev: #1e182b;
+  --purple: #6c5ce7;
+  --mint: #34d399;
+  --amber: #fbbf24;
+  --coral: #e85d75;
+  --cyan: #42fafe;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+button,
+a,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Layered shadow elevation with forced-colors transparent border safety */
+@layer components {
+  .surface-card {
+    border: 1px solid transparent;
+    box-shadow:
+      0 0 0 1px rgba(11, 11, 15, 0.065),
+      0 1px 2px rgba(11, 11, 15, 0.03),
+      0 8px 24px -4px rgba(11, 11, 15, 0.045);
+  }
+
+  .surface-card-interactive {
+    border: 1px solid transparent;
+    box-shadow:
+      0 0 0 1px rgba(11, 11, 15, 0.065),
+      0 1px 2px rgba(11, 11, 15, 0.03);
+    transition: box-shadow 180ms ease;
+  }
+
+  @media (hover: hover) {
+    .surface-card-interactive:hover {
+      box-shadow:
+        0 0 0 1px rgba(11, 11, 15, 0.13),
+        0 2px 8px rgba(11, 11, 15, 0.05);
+    }
+  }
+
+  .surface-dark-panel {
+    border: 1px solid transparent;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.09),
+      0 20px 46px rgba(8, 8, 18, 0.34);
+  }
+
+  .surface-dark-tile {
+    border: 1px solid transparent;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 4px 12px rgba(0, 0, 0, 0.2);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-inter), sans-serif;
+}
+
+.font-hand {
+  font-family: var(--font-hand), cursive;
+}
+
+.font-brand {
+  font-family: var(--font-brand), cursive;
+}
+
+/* Dreamy QuizRope grainy mesh */
+.mesh-bg {
+  position: relative;
+  background:
+    radial-gradient(ellipse 68% 85% at 14% 46%, #f4dfd0 0%, rgba(244, 223, 208, 0) 64%),
+    radial-gradient(ellipse 62% 80% at 46% 86%, #9b92ff 0%, rgba(155, 146, 255, 0) 66%),
+    radial-gradient(ellipse 70% 85% at 86% 24%, #d8e4ff 0%, rgba(216, 228, 255, 0) 70%),
+    radial-gradient(ellipse 52% 60% at 74% 76%, #c7b8ff 0%, rgba(199, 184, 255, 0) 68%),
+    linear-gradient(135deg, #f6ebe3 0%, #ece9fa 52%, #dfe5ff 100%);
+  overflow: hidden;
+}
+
+.mesh-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+.pastel-frame {
+  background:
+    radial-gradient(circle at 18% 82%, #f2d9c6 0%, transparent 58%),
+    radial-gradient(circle at 82% 24%, #9e96ff 0%, transparent 62%),
+    linear-gradient(135deg, #f3e8df 0%, #d4d8ff 100%);
+}
+
+/* Streamdown + KaTeX compact styling inside quiz cards */
+.quiz-math p {
+  margin: 0;
+}
+
+.quiz-math .katex-display {
+  margin: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.quiz-math .katex {
+  font-size: 1.02em;
+}
+
+.quiz-equation-math p {
+  margin: 0;
+}
+
+.quiz-equation-math .katex-display {
+  margin: 0;
+  padding: 4px 0;
+  overflow-x: auto;
+  overflow-y: visible;
+}
+
+.quiz-equation-math .katex {
+  font-size: 1.16em;
+}
+
+.quiz-option-math p {
+  margin: 0;
+  line-height: 1.25;
+}
+
+.quiz-option-math .katex {
+  font-size: 1.02em;
+}
+
+@keyframes equationSheen {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+.equation-sheen {
+  animation: equationSheen 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.25s 1 both;
+}
+
+/* Classroom dry-erase whiteboard surface (for AI Homework preview) */
+.whiteboard-surface {
+  background-color: #fcfcfd;
+  background-image:
+    radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px),
+    linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  background-size: 16px 16px, 100% 100%;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -2px 6px rgba(15, 23, 42, 0.05),
+    0 6px 20px rgba(0, 0, 0, 0.14);
+}
+
+/* Dark obsidian matte slate board (matches QuizRope dark tone) */
+.dark-board-surface {
+  border: 1px solid transparent;
+  background-color: #161222;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px),
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 255, 255, 0.04) 0%, transparent 70%),
+    linear-gradient(180deg, #191526 0%, #120f1d 100%);
+  background-size: 16px 16px, 100% 100%, 100% 100%;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 10px 26px rgba(5, 4, 12, 0.45);
+}
+
+.whiteboard-math p {
+  margin: 0;
+}
+
+.whiteboard-math p + p {
+  margin-top: 0.45rem;
+}
+
+.whiteboard-math .katex {
+  font-size: 1.03em;
+}
+
+@media (max-width: 639px) {
+  .whiteboard-math .katex {
+    font-size: 0.9em;
+  }
+  .quiz-equation-math .katex {
+    font-size: 1.02em;
+  }
+}
+
+@keyframes panelFadeIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.panel-blur-in {
+  animation: panelFadeIn 240ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+/* Interactive 3D Orb Mascot (GPU-composited transform only) */
+.orb-float {
+  animation: orbFloat 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.orb-joy-bounce {
+  animation: orbJoy 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.orb-oops-shake {
+  animation: optionShake 0.32s ease-in-out;
+  will-change: transform;
+}
+
+@keyframes orbFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) rotate(1.2deg);
+  }
+}
+
+@keyframes orbJoy {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1, 1);
+  }
+  22% {
+    transform: translate3d(0, 3px, 0) scale(1.05, 0.95);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) scale(0.96, 1.05) rotate(-3deg);
+  }
+  74% {
+    transform: translate3d(0, 2px, 0) scale(1.02, 0.98) rotate(2deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg);
+  }
+}
+
+@keyframes optionShake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  22% {
+    transform: translate3d(-5px, 0, 0);
+  }
+  48% {
+    transform: translate3d(5px, 0, 0);
+  }
+  74% {
+    transform: translate3d(-3px, 0, 0);
+  }
+}
+
+@keyframes optionCorrectPop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes scorePopUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.85);
+  }
+  25% {
+    opacity: 1;
+    transform: translate3d(0, -6px, 0) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -20px, 0) scale(0.96);
+  }
+}
+
+@keyframes streakSpring {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-option-shake {
+  animation: optionShake 0.32s ease-in-out;
+}
+
+.animate-option-pop {
+  animation: optionCorrectPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-score-pop {
+  animation: scorePopUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-streak-spring {
+  animation: streakSpring 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.orb-sphere {
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.06) 30%, transparent 55%),
+    radial-gradient(circle at 68% 72%, rgba(45, 28, 128, 0.65) 0%, transparent 55%),
+    radial-gradient(circle at 42% 38%, #9b8ef8 0%, #6c5ce7 48%, #3c2da3 100%);
+  box-shadow:
+    inset 0 0 24px rgba(196, 181, 253, 0.38),
+    inset -10px -14px 26px rgba(18, 10, 44, 0.52),
+    0 20px 44px rgba(108, 92, 231, 0.34);
+}
+
+.orb-sphere-error {
+  background:
+    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.34) 0%, transparent 50%),
+    radial-gradient(circle at 42% 38%, #e57e90 0%, #c9485c 52%, #7d2334 100%);
+  box-shadow:
+    inset 0 0 22px rgba(255, 190, 200, 0.3),
+    0 20px 44px rgba(201, 72, 92, 0.32);
+}
+
+.orb-eye {
+  width: 17px;
+  height: 36px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #271b45 0%, #110a20 100%);
+  position: relative;
+  box-shadow: 0 2px 5px rgba(14, 7, 32, 0.4);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), height 0.2s cubic-bezier(0.22, 1, 0.36, 1), width 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.orb-eye::after {
+  content: "";
+  position: absolute;
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  top: 7px;
+  left: 3.5px;
+  transition: opacity 0.18s ease;
+}
+
+.orb-eyes.blink .orb-eye {
+  transform: scaleY(0.1);
+}
+
+.orb-eyes.mood-joy .orb-eye {
+  height: 11px;
+  width: 24px;
+  border-radius: 20px 20px 6px 6px;
+  background: transparent;
+  box-shadow: none;
+  border-top: 5.5px solid #160e28;
+}
+.orb-eyes.mood-joy .orb-eye::after {
+  opacity: 0;
+}
+
+.orb-eyes.mood-curious .orb-eye:first-child {
+  height: 40px;
+  transform: translateY(-2px) rotate(4deg);
+}
+.orb-eyes.mood-curious .orb-eye:last-child {
+  height: 28px;
+  transform: translateY(2px) rotate(-8deg);
+}
+
+.orb-eyes.mood-wink .orb-eye:last-child {
+  height: 10px;
+  width: 22px;
+  border-radius: 18px 18px 4px 4px;
+  background: transparent;
+  box-shadow: none;
+  border-top: 5px solid #160e28;
+}
+.orb-eyes.mood-wink .orb-eye:last-child::after {
+  opacity: 0;
+}
+
+.orb-eyes.mood-thinking .orb-eye:first-child {
+  height: 32px;
+}
+.orb-eyes.mood-thinking .orb-eye:last-child {
+  height: 16px;
+  width: 20px;
+  transform: rotate(-12deg);
+}
+
+.orb-eyes.mood-error .orb-eye {
+  height: 14px;
+  width: 22px;
+  transform: translateY(6px) rotate(-14deg);
+}
+.orb-eyes.mood-error .orb-eye:last-child {
+  transform: translateY(6px) rotate(14deg);
+}
+.orb-eyes.mood-error .orb-eye::after {
+  opacity: 0;
+}

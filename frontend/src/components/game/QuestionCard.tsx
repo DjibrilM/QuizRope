@@ -92,7 +92,7 @@ export function QuestionCard({
     <View style={[styles.container, compact && styles.containerCompact]}>
       {/* Central question stem */}
       <ScrollView
-        style={styles.promptScroll}
+        style={[styles.promptScroll, !compact && styles.promptScrollSolo]}
         contentContainerStyle={[
           styles.promptContent,
           compact ? styles.promptContentCompact : styles.promptContentSolo,
@@ -223,29 +223,38 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 500,
     alignSelf: "center",
-    paddingHorizontal: 16,
-    paddingBottom: 12,
+    justifyContent: "flex-start",
+    paddingHorizontal: 18,
+    paddingTop: 58,
+    paddingBottom: 20,
   },
   containerCompact: {
     maxWidth: undefined,
+    justifyContent: "center",
     paddingHorizontal: 6,
+    paddingTop: 0,
     paddingBottom: 4,
   },
   promptScroll: {
-    flex: 1,
+    flexGrow: 0,
+    flexShrink: 1,
+  },
+  promptScrollSolo: {
+    maxHeight: "42%",
+    marginBottom: 32,
   },
   promptContent: {
-    flexGrow: 1,
-    justifyContent: "center",
     alignItems: "center",
   },
   promptContentSolo: {
-    paddingHorizontal: 6,
-    paddingVertical: 14,
+    paddingHorizontal: 8,
+    paddingTop: 12,
+    paddingBottom: 10,
   },
   promptContentCompact: {
     paddingHorizontal: 4,
-    paddingVertical: 6,
+    paddingTop: 2,
+    paddingBottom: 4,
   },
   promptInner: {
     width: "100%",
@@ -254,17 +263,18 @@ const styles = StyleSheet.create({
   },
   optionsContainer: {
     width: "100%",
+    flexShrink: 0,
   },
   optionsStackSolo: {
-    gap: 10,
-    paddingTop: 8,
+    gap: 12,
+    paddingTop: 4,
   },
   optionsGridCompact: {
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
     gap: 8,
-    paddingTop: 6,
+    paddingTop: 4,
   },
   optionSlotFull: {
     width: "100%",

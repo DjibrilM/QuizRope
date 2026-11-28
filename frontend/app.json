@@ -8,8 +8,9 @@
     "userInterfaceStyle": "dark",
     "scheme": "quizrope",
     "splash": {
-      "imageWidth": 300,
       "image": "./assets/splashscreen_logo.png",
+      "imageWidth": 300,
+      "resizeMode": "contain",
       "backgroundColor": "#0D0B14"
     },
     "android": {

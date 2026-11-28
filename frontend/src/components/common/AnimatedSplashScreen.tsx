@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import Animated, {
   Easing,
   cancelAnimation,
@@ -26,10 +26,9 @@ interface AnimatedSplashScreenProps {
   onFinish: () => void;
 }
 
-const MIN_SPLASH_MS = 5500;
+const MIN_SPLASH_MS = 4400;
 const MASCOT_SIZE = 92;
 const LOCKUP_GAP = 20;
-const WORDMARK_CENTER_OFFSET = -((MASCOT_SIZE + LOCKUP_GAP) / 2);
 
 export function AnimatedSplashScreen({
   active = true,
@@ -39,7 +38,6 @@ export function AnimatedSplashScreen({
 }: AnimatedSplashScreenProps) {
   const { t } = useTranslation("auth");
   const [minBeatDone, setMinBeatDone] = useState(false);
-  const [showMascot, setShowMascot] = useState(false);
   const [showSlowStatus, setShowSlowStatus] = useState(false);
   const [mascotExpression, setMascotExpression] =
     useState<OrbExpressionName>("eager");
@@ -54,79 +52,56 @@ export function AnimatedSplashScreen({
   const overlayOpacity = useSharedValue(1);
   const heroScale = useSharedValue(1);
 
-  // Act 1: Monochrome wordmark centered cleanly on #0D0B14
+  // Entrance animations for unified Mascot + two-color QUIZROPE lockup
   const titleOpacity = useSharedValue(0);
   const titleScale = useSharedValue(0.92);
-  const titleTranslateY = useSharedValue(WORDMARK_CENTER_OFFSET + 14);
+  const titleTranslateY = useSharedValue(10);
 
-  // Act 2: Wordmark glides smoothly down & Mascot performs its Welcome greeting above
   const mascotOpacity = useSharedValue(0);
   const mascotScale = useSharedValue(0.5);
 
   useEffect(() => {
     if (!active) return;
 
-    // Act 1 (0ms -> 700ms): Reveal centered monochrome QUIZROPE wordmark cleanly
+    mascotOpacity.value = withTiming(1, {
+      duration: 420,
+      easing: Easing.out(Easing.cubic),
+    });
+    mascotScale.value = withSpring(1, { damping: 14, stiffness: 130 });
+
     titleOpacity.value = withDelay(
-      140,
+      60,
       withTiming(1, {
-        duration: 560,
+        duration: 460,
         easing: Easing.out(Easing.cubic),
       }),
     );
     titleScale.value = withDelay(
-      140,
+      60,
       withTiming(1, {
-        duration: 580,
+        duration: 480,
         easing: Easing.out(Easing.cubic),
       }),
     );
     titleTranslateY.value = withDelay(
-      140,
-      withTiming(WORDMARK_CENTER_OFFSET, {
-        duration: 560,
+      60,
+      withTiming(0, {
+        duration: 460,
         easing: Easing.out(Easing.cubic),
       }),
     );
 
-    // Act 2 (1050ms): Slide QUIZROPE down gently and launch the Welcome mascot animation
-    const mascotRevealTimer = setTimeout(() => {
-      setShowMascot(true);
-
-      titleTranslateY.value = withTiming(0, {
-        duration: 680,
-        easing: Easing.inOut(Easing.cubic),
-      });
-      titleScale.value = withTiming(0.92, {
-        duration: 680,
-        easing: Easing.inOut(Easing.cubic),
-      });
-
-      mascotOpacity.value = withDelay(
-        80,
-        withTiming(1, {
-          duration: 460,
-          easing: Easing.out(Easing.cubic),
-        }),
-      );
-      mascotScale.value = withDelay(
-        80,
-        withSpring(1, { damping: 14, stiffness: 130 }),
-      );
-    }, 1050);
-
     // Expressive greeting sequence synchronized with `variant="welcome"`:
     // curious glance -> celebratory joy smile during sway -> friendly wink nod
-    const curiousTimer = setTimeout(() => setMascotExpression("curious"), 1650);
-    const joyTimer = setTimeout(() => setMascotExpression("joy"), 2150);
-    const winkTimer = setTimeout(() => setMascotExpression("wink"), 2950);
-    const settleTimer = setTimeout(() => setMascotExpression("hopeful"), 3350);
+    const curiousTimer = setTimeout(() => setMascotExpression("curious"), 600);
+    const joyTimer = setTimeout(() => setMascotExpression("joy"), 1100);
+    const winkTimer = setTimeout(() => setMascotExpression("wink"), 1900);
+    const settleTimer = setTimeout(() => setMascotExpression("hopeful"), 2300);
 
-    const slowTimer = setTimeout(() => setShowSlowStatus(true), 5600);
+    const slowTimer = setTimeout(() => setShowSlowStatus(true), 4500);
     const minTimer = setTimeout(() => setMinBeatDone(true), MIN_SPLASH_MS);
 
     return () => {
-      clearTimeout(mascotRevealTimer);
       clearTimeout(curiousTimer);
       clearTimeout(joyTimer);
       clearTimeout(winkTimer);
@@ -201,7 +176,7 @@ export function AnimatedSplashScreen({
     >
       <Animated.View style={[styles.centerStage, heroExitStyle]}>
         <Animated.View style={[styles.mascotWrap, mascotStyle]}>
-          {showMascot ? (
+          {active ? (
             <BrainMascot
               size={MASCOT_SIZE}
               variant="welcome"
@@ -213,7 +188,8 @@ export function AnimatedSplashScreen({
         </Animated.View>
 
         <Animated.Text style={[styles.wordmark, titleStyle]}>
-          {t("appTitle", "QUIZROPE")}
+          <Text style={styles.wordmarkQuiz}>QUIZ</Text>
+          <Text style={styles.wordmarkRope}>ROPE</Text>
         </Animated.Text>
       </Animated.View>
 
@@ -252,10 +228,15 @@ const styles = StyleSheet.create({
   },
   wordmark: {
     fontFamily: FONTS.heading,
-    fontSize: 36,
-    lineHeight: 42,
+    fontSize: 42,
+    lineHeight: 50,
     letterSpacing: 2.2,
+  },
+  wordmarkQuiz: {
     color: "#FFFFFF",
+  },
+  wordmarkRope: {
+    color: "#42FAFE",
   },
   footerSlot: {
     position: "absolute",

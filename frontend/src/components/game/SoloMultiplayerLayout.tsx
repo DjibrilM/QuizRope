@@ -18,7 +18,11 @@ import { GameEndOverlay } from "./GameEndOverlay";
 import { StreakBadge } from "./StreakBadge";
 import { ScorePop } from "./ScorePop";
 import { FONTS, UI_COLORS, UI_RADII } from "../../constants/theme";
-import type { StoreQuestion, StoreRoundResult } from "../../stores/gameStore";
+import {
+  useGameStore,
+  type StoreQuestion,
+  type StoreRoundResult,
+} from "../../stores/gameStore";
 import type { GameEndResult } from "@shared/types/game.types";
 
 interface SoloMultiplayerLayoutProps {
@@ -77,6 +81,7 @@ export function SoloMultiplayerLayout({
 }: SoloMultiplayerLayoutProps) {
   const { t } = useTranslation(["game", "common"]);
   const insets = useSafeAreaInsets();
+  const streak = useGameStore((s) => s.streak);
 
   return (
     <SafeAreaView style={styles.root}>
@@ -160,7 +165,8 @@ export function SoloMultiplayerLayout({
         triggerKey={buddyTriggerKey}
         state={buddyState}
         showMascot={false}
-        topOffset={insets.top + 92}
+        tailRatio={0.34}
+        topOffset={insets.top + (streak >= 2 ? 84 : 56)}
         visible={buddyVisible}
         onHide={onHideBuddy}
       />

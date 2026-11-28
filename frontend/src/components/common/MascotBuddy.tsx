@@ -8,7 +8,7 @@ import {
   Group,
   Paint,
   Paragraph,
-  RoundedRect,
+  Path,
   Skia,
   TextAlign,
   TextDirection,
@@ -23,11 +23,14 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { BrainMascot, type OrbState } from "./Mascots";
-import { FONTS, UI_COLORS, UI_RADII } from "../../constants/theme";
+import { FONTS, UI_COLORS } from "../../constants/theme";
 
 const BLUR_PAD = 28;
-const PILL_PAD_Y = 9;
-const PILL_PAD_X = 20;
+const PILL_PAD_Y = 10;
+const PILL_PAD_X = 18;
+const BUBBLE_RADIUS = 16;
+const TAIL_HEIGHT = 7;
+const TAIL_HALF_WIDTH = 7.5;
 const MASCOT_LEFT_PAD = 8;
 const MASCOT_SIZE = 36;
 const MASCOT_GAP = 10;
@@ -40,13 +43,62 @@ interface MascotBuddyProps {
   state?: OrbState;
   showMascot?: boolean;
   topOffset?: number;
+  /** Horizontal position of the upward speech-bubble tail as a fraction (0–1) of bubble width. */
+  tailRatio?: number;
   onHide?: () => void;
   displayDurationMs?: number;
 }
 
 /**
- * Calm matte-obsidian floating companion pill displaying adaptive feedback
- * below the top HUD with a unified GPU Skia blur reveal over container and text.
+ * Builds a single continuous Skia path for a rounded speech bubble with a smooth
+ * upward-pointing pointer tail so fill, stroke, and blur reveal have zero seams.
+ */
+function buildSpeechBubblePath(
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number,
+  tailCenterX: number,
+) {
+  const path = Skia.Path.Make();
+  const r = Math.min(radius, height / 2, width / 2);
+  const top = y + TAIL_HEIGHT;
+  const bottom = top + height;
+  const right = x + width;
+
+  // Keep tail safely clear of top-left and top-right rounded corners
+  const minTailX = x + r + TAIL_HALF_WIDTH + 3;
+  const maxTailX = right - r - TAIL_HALF_WIDTH - 3;
+  const tx =
+    minTailX <= maxTailX
+      ? Math.max(minTailX, Math.min(maxTailX, x + tailCenterX))
+      : x + width / 2;
+
+  path.moveTo(x + r, top);
+
+  // Top edge -> smooth upward speech-bubble tail -> top-right corner
+  path.lineTo(tx - TAIL_HALF_WIDTH, top);
+  path.quadTo(tx - TAIL_HALF_WIDTH * 0.35, top, tx - 1.5, y + 1.2);
+  path.quadTo(tx, y - 0.6, tx + 1.5, y + 1.2);
+  path.quadTo(tx + TAIL_HALF_WIDTH * 0.35, top, tx + TAIL_HALF_WIDTH, top);
+
+  path.lineTo(right - r, top);
+  path.quadTo(right, top, right, top + r);
+  path.lineTo(right, bottom - r);
+  path.quadTo(right, bottom, right - r, bottom);
+  path.lineTo(x + r, bottom);
+  path.quadTo(x, bottom, x, bottom - r);
+  path.lineTo(x, top + r);
+  path.quadTo(x, top, x + r, top);
+  path.close();
+
+  return path;
+}
+
+/**
+ * Calm matte-obsidian floating speech bubble displaying adaptive encouragement
+ * directly below the HUD mascot with a unified GPU Skia blur reveal.
  */
 export function MascotBuddy({
   message,
@@ -55,13 +107,14 @@ export function MascotBuddy({
   state = "done",
   showMascot = true,
   topOffset,
+  tailRatio = 0.5,
   onHide,
   displayDurationMs = 2000,
 }: MascotBuddyProps) {
   const insets = useSafeAreaInsets();
-  const translateY = useSharedValue(-10);
-  const pillScale = useSharedValue(0.93);
-  const revealBlur = useSharedValue(12);
+  const translateY = useSharedValue(-6);
+  const pillScale = useSharedValue(0.88);
+  const revealBlur = useSharedValue(10);
   const revealOpacity = useSharedValue(0);
 
   const onHideRef = useRef(onHide);
@@ -71,7 +124,7 @@ export function MascotBuddy({
     onHideRef.current?.();
   }, []);
 
-  const maxTextWidth = showMascot ? 248 : 288;
+  const maxTextWidth = showMascot ? 248 : 284;
 
   const skiaParagraph = useMemo(() => {
     if (!message) return null;
@@ -113,48 +166,45 @@ export function MascotBuddy({
     cancelAnimation(revealOpacity);
 
     if (!visible || !message) {
-      translateY.value = -10;
-      pillScale.value = 0.93;
-      revealBlur.value = 12;
+      translateY.value = -6;
+      pillScale.value = 0.88;
+      revealBlur.value = 10;
       revealOpacity.value = 0;
       return;
     }
 
-    translateY.value = -10;
-    pillScale.value = 0.93;
-    revealBlur.value = 12;
+    translateY.value = -6;
+    pillScale.value = 0.88;
+    revealBlur.value = 10;
     revealOpacity.value = 0;
 
-    translateY.value = withSpring(0, { damping: 20, stiffness: 250 });
-    pillScale.value = withTiming(1, {
-      duration: 500,
-      easing: Easing.out(Easing.cubic),
-    });
+    translateY.value = withSpring(0, { damping: 18, stiffness: 300 });
+    pillScale.value = withSpring(1, { damping: 18, stiffness: 320 });
     revealOpacity.value = withTiming(1, {
       duration: 180,
       easing: Easing.out(Easing.quad),
     });
     revealBlur.value = withTiming(0, {
-      duration: 540,
+      duration: 420,
       easing: Easing.inOut(Easing.cubic),
     });
 
     const timeout = setTimeout(() => {
-      revealBlur.value = withTiming(12, {
-        duration: 300,
-        easing: Easing.in(Easing.cubic),
-      });
-      pillScale.value = withTiming(0.94, {
+      revealBlur.value = withTiming(10, {
         duration: 280,
         easing: Easing.in(Easing.cubic),
       });
-      translateY.value = withTiming(-8, {
-        duration: 280,
+      pillScale.value = withTiming(0.92, {
+        duration: 260,
+        easing: Easing.in(Easing.cubic),
+      });
+      translateY.value = withTiming(-6, {
+        duration: 260,
         easing: Easing.in(Easing.cubic),
       });
       revealOpacity.value = withTiming(
         0,
-        { duration: 280, easing: Easing.in(Easing.cubic) },
+        { duration: 260, easing: Easing.in(Easing.cubic) },
         (finished) => {
           if (finished) {
             runOnJS(notifyHidden)();
@@ -187,8 +237,6 @@ export function MascotBuddy({
     opacity: revealOpacity.value,
   }));
 
-  if (!visible || !message) return null;
-
   const textLeftPad = showMascot
     ? MASCOT_LEFT_PAD + MASCOT_SIZE + MASCOT_GAP
     : PILL_PAD_X;
@@ -197,31 +245,49 @@ export function MascotBuddy({
     ? Math.min(340, skiaParagraph.width + textLeftPad + textRightPad)
     : 0;
   const pillHeight = skiaParagraph
-    ? Math.max(showMascot ? 52 : 36, skiaParagraph.height + PILL_PAD_Y * 2)
+    ? Math.max(showMascot ? 52 : 38, skiaParagraph.height + PILL_PAD_Y * 2)
     : 0;
-  const textY = skiaParagraph ? (pillHeight - skiaParagraph.height) / 2 : 0;
+  const totalHeight = pillHeight + TAIL_HEIGHT;
+  const textY = skiaParagraph
+    ? TAIL_HEIGHT + (pillHeight - skiaParagraph.height) / 2
+    : 0;
+
+  const bubblePath = useMemo(() => {
+    if (!pillWidth || !pillHeight) return null;
+    const effectiveRatio = I18nManager.isRTL ? 1 - tailRatio : tailRatio;
+    return buildSpeechBubblePath(
+      BLUR_PAD,
+      BLUR_PAD,
+      pillWidth,
+      pillHeight,
+      BUBBLE_RADIUS,
+      pillWidth * effectiveRatio,
+    );
+  }, [pillWidth, pillHeight, tailRatio]);
+
+  if (!visible || !message) return null;
 
   return (
     <Animated.View
       pointerEvents="none"
       style={[
         styles.wrapper,
-        { top: topOffset ?? insets.top + 66 },
+        { top: topOffset ?? insets.top + 60 },
         containerTransformStyle,
       ]}
     >
-      {skiaParagraph ? (
+      {skiaParagraph && bubblePath ? (
         <View
           style={{
             width: pillWidth,
-            height: pillHeight,
+            height: totalHeight,
             overflow: "visible",
           }}
         >
           <Canvas
             style={{
               width: pillWidth + BLUR_PAD * 2,
-              height: pillHeight + BLUR_PAD * 2,
+              height: totalHeight + BLUR_PAD * 2,
               marginHorizontal: -BLUR_PAD,
               marginVertical: -BLUR_PAD,
             }}
@@ -233,13 +299,12 @@ export function MascotBuddy({
                 </Paint>
               }
             >
-              <RoundedRect
-                x={BLUR_PAD}
-                y={BLUR_PAD}
-                width={pillWidth}
-                height={pillHeight}
-                r={pillHeight / 2}
-                color={UI_COLORS.surfaceSubtle}
+              <Path path={bubblePath} color={UI_COLORS.surfaceElevated} />
+              <Path
+                path={bubblePath}
+                style="stroke"
+                strokeWidth={1}
+                color="rgba(255, 255, 255, 0.14)"
               />
               <Paragraph
                 paragraph={skiaParagraph.paragraph}
@@ -255,7 +320,7 @@ export function MascotBuddy({
               style={[
                 styles.mascotOverlay,
                 {
-                  top: (pillHeight - MASCOT_SIZE) / 2,
+                  top: TAIL_HEIGHT + (pillHeight - MASCOT_SIZE) / 2,
                   left: MASCOT_LEFT_PAD,
                 },
                 fadeStyle,
@@ -266,21 +331,32 @@ export function MascotBuddy({
           ) : null}
         </View>
       ) : (
-        <Animated.View
-          style={[
-            styles.fallbackPill,
-            !showMascot && styles.fallbackPillTextOnly,
-            fadeStyle,
-          ]}
-        >
-          {showMascot ? (
-            <View style={styles.mascotSlot}>
-              <BrainMascot size={MASCOT_SIZE} state={state} />
-            </View>
-          ) : null}
-          <Text style={styles.fallbackText} numberOfLines={2}>
-            {message}
-          </Text>
+        <Animated.View style={[styles.fallbackContainer, fadeStyle]}>
+          <View
+            style={[
+              styles.fallbackTail,
+              {
+                left: `${Math.round(
+                  (I18nManager.isRTL ? 1 - tailRatio : tailRatio) * 100,
+                )}%`,
+              },
+            ]}
+          />
+          <View
+            style={[
+              styles.fallbackBubble,
+              !showMascot && styles.fallbackBubbleTextOnly,
+            ]}
+          >
+            {showMascot ? (
+              <View style={styles.mascotSlot}>
+                <BrainMascot size={MASCOT_SIZE} state={state} />
+              </View>
+            ) : null}
+            <Text style={styles.fallbackText} numberOfLines={2}>
+              {message}
+            </Text>
+          </View>
         </Animated.View>
       )}
     </Animated.View>
@@ -302,20 +378,39 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  fallbackPill: {
+  fallbackContainer: {
+    position: "relative",
+    paddingTop: TAIL_HEIGHT,
+    maxWidth: 340,
+  },
+  fallbackTail: {
+    position: "absolute",
+    top: 2,
+    marginLeft: -6,
+    width: 12,
+    height: 12,
+    backgroundColor: UI_COLORS.surfaceElevated,
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.14)",
+    transform: [{ rotate: "45deg" }],
+    zIndex: 2,
+  },
+  fallbackBubble: {
     flexDirection: "row",
     alignItems: "center",
     gap: MASCOT_GAP,
-    maxWidth: 340,
-    backgroundColor: UI_COLORS.surfaceSubtle,
-    borderRadius: UI_RADII.pill,
+    backgroundColor: UI_COLORS.surfaceElevated,
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.14)",
+    borderRadius: BUBBLE_RADIUS,
     borderCurve: "continuous",
     paddingVertical: 8,
     paddingLeft: MASCOT_LEFT_PAD,
     paddingRight: MASCOT_RIGHT_PAD,
   },
-  fallbackPillTextOnly: {
-    paddingVertical: 9,
+  fallbackBubbleTextOnly: {
+    paddingVertical: PILL_PAD_Y,
     paddingLeft: PILL_PAD_X,
     paddingRight: PILL_PAD_X,
   },
