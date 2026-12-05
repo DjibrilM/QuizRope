@@ -10,6 +10,7 @@ import { SubscriptionModule } from './subscription/subscription.module';
 import { HomeworkModule } from './homework/homework.module';
 import configuration from './config/configuration';
 
+
 @Module({
   imports: [
     ConfigModule.forRoot({
